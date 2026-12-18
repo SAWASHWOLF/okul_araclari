@@ -1,4 +1,4 @@
-# 🏫 Çağdaşkent Anadolu Lisesi — Dijital Okul Araçları Portalı
+# 🏫 Dijital Okul Araçları Portalı
 
 Okul içi işleyişi hızlandırmak, sınıf ve etkinlik düzenini kolaylaştırmak için geliştirilmiş **tarayıcı tabanlı** (kurulum gerektirmeyen) dijital araçlar koleksiyonu.
 
