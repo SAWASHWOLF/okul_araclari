@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Öğrenci Kimlik Kartı Oluşturucu — Hazırlayan: Savaş KURT</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  :root {
+    --theme-color: #004A99;
+    --theme-light: #eaf1f8;
+    --theme-bg: #f8fbff;
+    --theme-border: #9ab6d8;
+  }
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    box-sizing: border-box;
+  }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f0f2f5;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .controls {
+    background: #fff;
+    padding: 20px 24px;
+    border-radius: 12px;
+    box-shadow: 0 3px 14px rgba(0,0,0,0.09);
+    max-width: 860px;
+    width: 100%;
+    margin-bottom: 24px;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1.5px solid #e5e9f0;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    gap: 12px;
+  }
+  .title-block h2 {
+    margin: 0;
+    color: #004A99;
+    font-size: 20px;
+    letter-spacing: -0.2px;
+  }
+  .author-subtitle {
+    margin-top: 4px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #475569;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f1f5f9;
+    padding: 3px 10px;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+  }
+  .badge {
+    background: #eaf1f8;
+    color: #004A99;
+    font-size: 12.5px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .section-box {
+    background: #f8fafd;
+    border: 1px solid #dce6f2;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #004A99;
+    margin: 0 0 10px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .grid-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .full { grid-column: span 2; }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 4px;
+  }
+  input[type="text"], input[type="file"], select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 13px;
+    background: #fff;
+  }
+  input[type="color"] {
+    width: 44px;
+    height: 32px;
+    padding: 2px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    cursor: pointer;
+    background: #fff;
+  }
+  .hint {
+    font-size: 11px;
+    color: #555;
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+  .status-msg {
+    font-size: 12px;
+    margin-top: 8px;
+    color: #198754;
+    font-weight: 600;
+  }
+  .error-msg {
+    color: #dc3545;
+  }
+
+  /* Template Selector Cards (2 Options) */
+  .template-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .tpl-btn {
+    border: 2px solid #cbd5e1;
+    background: #fff;
+    border-radius: 8px;
+    padding: 12px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .tpl-btn:hover {
+    border-color: #004A99;
+    background: #f8fbff;
+  }
+  .tpl-btn.active {
+    border-color: #004A99;
+    background: #eaf1f8;
+    box-shadow: 0 0 0 2px rgba(0, 74, 153, 0.15);
+  }
+  .tpl-icon {
+    font-size: 20px;
+    line-height: 1;
+  }
+  .tpl-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+  .tpl-desc {
+    font-size: 11px;
+    color: #64748b;
+  }
+
+  .color-presets {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .color-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #cbd5e1;
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  .color-dot:hover { transform: scale(1.12); }
+
+  .btn-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  button.action-btn {
+    border: none;
+    padding: 11px 16px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s;
+  }
+  .btn-add { background: #198754; color: #fff; }
+  .btn-add:hover { background: #146c43; }
+  .btn-print { background: #004A99; color: #fff; }
+  .btn-print:hover { background: #003570; }
+  .btn-clear {
+    background: #dc3545;
+    color: #fff;
+    grid-column: span 2;
+    padding: 8px;
+    font-size: 12px;
+  }
+  .btn-clear:hover { background: #b02a37; }
+
+  .preview-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #666;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* =========================================================
+     PRINT GRID & CARD BASE STYLES
+     ========================================================= */
+  .sheet-section {
+    margin-top: 10px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .print-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 85.6mm);
+    gap: 3mm 6mm;
+    justify-content: center;
+    background: #fff;
+    padding: 8mm;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  }
+  /* Vertical (Dikey Kimlik) Grid: 3 columns x 3 rows = 9 cards per A4 */
+  .print-grid.grid-vertical {
+    grid-template-columns: repeat(3, 54mm);
+    gap: 4mm 6mm;
+  }
+
+  .card-wrapper {
+    position: relative;
+  }
+  .remove-btn {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: #dc3545;
+    color: #fff;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    z-index: 10;
+  }
+
+  /* --- TEMPLATE 1: HORIZONTAL (85.6mm x 54mm) --- */
+  .id-card {
+    width: 85.6mm;
+    height: 54mm;
+    background-color: #ffffff !important;
+    border: 2.5px solid var(--theme-color);
+    border-radius: 3.5mm;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2mm 3mm;
+    height: 13mm;
+    background: linear-gradient(to bottom, #ffffff, var(--theme-light)) !important;
+  }
+  .logo-box {
+    width: 10.5mm;
+    height: 10.5mm;
+    border-radius: 50%;
+    border: 1px dashed var(--theme-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 6px;
+    color: var(--theme-color);
+    text-align: center;
+    overflow: hidden;
+    background-color: #fff !important;
+    flex-shrink: 0;
+  }
+  .logo-box.has-img { border: none; }
+  .logo-box img { width: 100%; height: 100%; object-fit: contain; }
+  .school-title {
+    flex: 1;
+    text-align: center;
+    font-weight: 800;
+    font-size: 8.5pt;
+    line-height: 1.15;
+    color: #111;
+    padding: 0 2mm;
+    text-transform: uppercase;
+  }
+  .card-banner {
+    background-color: var(--theme-color) !important;
+    color: #ffffff !important;
+    text-align: center;
+    font-weight: 700;
+    font-size: 7.5pt;
+    padding: 1.1mm 0;
+    letter-spacing: 0.4px;
+  }
+  .card-body {
+    flex: 1;
+    display: flex;
+    padding: 2.2mm 3mm;
+    gap: 2.5mm;
+    background-color: var(--theme-bg) !important;
+    align-items: center;
+  }
+  .photo-box {
+    width: 21mm;
+    height: 27mm;
+    border: 1px solid var(--theme-border);
+    background-color: #e2e8f0 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 7pt;
+    color: #64748b;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .photo-box img { width: 100%; height: 100%; object-fit: cover; }
+  .info-table {
+    flex: 1;
+    border-collapse: collapse;
+    height: 27mm;
+  }
+  .info-table td {
+    border: 1px solid var(--theme-border);
+    padding: 0 2mm;
+    font-size: 7.5pt;
+  }
+  .info-table td.lbl {
+    width: 15mm;
+    font-weight: 700;
+    color: var(--theme-color);
+    background-color: var(--theme-light) !important;
+  }
+  .info-table td.val {
+    font-weight: 700;
+    color: #111;
+    background-color: #ffffff !important;
+    text-transform: uppercase;
+  }
+
+  /* --- TEMPLATE 2: VERTICAL (54mm x 85.6mm) --- */
+  .id-card.tpl-vertical {
+    width: 54mm;
+    height: 85.6mm;
+  }
+  .id-card.tpl-vertical .card-header {
+    height: 15mm;
+    padding: 1.5mm 2mm;
+  }
+  .id-card.tpl-vertical .logo-box {
+    width: 9mm;
+    height: 9mm;
+  }
+  .id-card.tpl-vertical .school-title {
+    font-size: 6.8pt;
+    padding: 0 1mm;
+  }
+  .id-card.tpl-vertical .card-banner {
+    font-size: 6.5pt;
+    padding: 1mm 1mm;
+  }
+  .id-card.tpl-vertical .card-body {
+    flex-direction: column;
+    padding: 2mm 2.5mm;
+    gap: 2mm;
+    justify-content: space-between;
+  }
+  .id-card.tpl-vertical .photo-box {
+    width: 22mm;
+    height: 27mm;
+    border-radius: 2mm;
+  }
+  .id-card.tpl-vertical .info-table {
+    width: 100%;
+    height: 31mm;
+  }
+  .id-card.tpl-vertical .info-table td {
+    font-size: 7pt;
+    padding: 0 1.5mm;
+  }
+  .id-card.tpl-vertical .info-table td.lbl {
+    width: 13mm;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 6mm;
+  }
+
+  @media print {
+    body {
+      background: #fff !important;
+      padding: 0;
+      margin: 0;
+    }
+    .no-print {
+      display: none !important;
+    }
+    .sheet-section {
+      margin: 0;
+    }
+    .print-grid {
+      box-shadow: none;
+      padding: 0;
+      gap: 2.5mm 6mm;
+    }
+    .print-grid.grid-vertical {
+      gap: 4mm 6mm;
+    }
+    .remove-btn {
+      display: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="controls no-print">
+  <div class="header-top">
+    <div class="title-block">
+      <h2>Öğrenci Kimlik Kartı Oluşturucu</h2>
+      <div class="author-subtitle">Hazırlayan: Savaş KURT (BT Öğretmeni)</div>
+    </div>
+    <span class="badge" id="cardCount">Toplam Kart: 0 (0 Sayfa)</span>
+  </div>
+
+  <!-- 1. Şablon ve Renk Seçimi -->
+  <div class="section-box">
+    <div class="section-title">1. Kart Şablonu ve Renk Teması Seçin</div>
+    <div class="template-grid">
+      <div class="tpl-btn active" id="btn-tpl-classic" onclick="selectTemplate('classic')">
+        <span class="tpl-name">Yatay Kimlik</span>
+        <span class="tpl-desc">85.6×54mm • 10 Kart/A4</span>
+      </div>
+      <div class="tpl-btn" id="btn-tpl-vertical" onclick="selectTemplate('vertical')">
+        <span class="tpl-name">Dikey Kimlik</span>
+        <span class="tpl-desc">54×85.6mm • 9 Kart/A4</span>
+      </div>
+    </div>
+
+    <div style="margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+      <label>Kart Rengi Seçin (Sınıf düzeyine göre farklı renkler kullanabilirsiniz):</label>
+      <div class="color-presets">
+        <div class="color-dot" style="background:#004A99;" title="Kurumsal Mavi" onclick="applyThemeColor('#004A99')"></div>
+        <div class="color-dot" style="background:#991B1B;" title="Bordo / Kırmızı" onclick="applyThemeColor('#991B1B')"></div>
+        <div class="color-dot" style="background:#065F46;" title="Zümrüt Yeşili" onclick="applyThemeColor('#065F46')"></div>
+        <div class="color-dot" style="background:#6B21A8;" title="Mor" onclick="applyThemeColor('#6B21A8')"></div>
+        <div class="color-dot" style="background:#B45309;" title="Turuncu / Kehribar" onclick="applyThemeColor('#B45309')"></div>
+        <div class="color-dot" style="background:#0E7490;" title="Turkuaz" onclick="applyThemeColor('#0E7490')"></div>
+        <div class="color-dot" style="background:#1E293B;" title="Antrasit / Siyah" onclick="applyThemeColor('#1E293B')"></div>
+        <input type="color" id="customColorInput" value="#004A99" oninput="applyThemeColor(this.value)" title="Özel Renk Seç">
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Okul ve Logo Ayarları -->
+  <div class="section-box">
+    <div class="section-title">2. Kurum Bilgileri ve Okul Logosu</div>
+    <div class="grid-form">
+      <div>
+        <label>Okul Adı (İki satır için araya / koyabilirsiniz)</label>
+        <input type="text" id="inSchool" value="ÇAĞDAŞKENT ANADOLU LİSESİ" oninput="refreshAllCards()">
+      </div>
+      <div>
+        <label>Kart Başlığı / Dönem</label>
+        <input type="text" id="inBanner" value="ÖĞRENCİ KİMLİK KARTI (2026-2027)" oninput="refreshAllCards()">
+      </div>
+      <div class="full">
+        <label>Okul Logosu</label>
+        <input type="file" accept="image/*" onchange="loadImg(event, 'logo2')">
+        <div class="hint">Sol tarafta resmi MEB logosu sabit olarak yer alır. Sağ taraf için kendi okul logonuzu seçebilirsiniz.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Tek Dosyadan Fotoğraflı PDF Çıkarma -->
+  <div class="section-box" style="background:#e9f7ef; border-color:#a3d9b8;">
+    <div class="section-title" style="color:#146c43;">3. Tek Hamlede e-Okul Fotoğraflı Sınıf Listesi PDF'i (Önerilen)</div>
+    <div class="grid-form">
+      <div class="full">
+        <label>e-Okul Fotoğraflı Sınıf Listesi PDF Seç (Çoklu PDF seçebilirsiniz)</label>
+        <input type="file" id="photoPdfInput" accept=".pdf,application/pdf" multiple onchange="handlePhotoPdfUpload(event)">
+        <div class="hint">
+          • Ayrı ayrı fotoğraf indirmenize gerek yoktur. e-Okul'dan aldığınız <b>Fotoğraflı Sınıf Listesi PDF</b> dosyasını seçtiğinizde hem fotoğrafları hem Ad, Soyad, Okul No ve Sınıf bilgilerini otomatik çıkarıp kartlara yerleştirir.
+        </div>
+      </div>
+    </div>
+    <div class="status-msg" id="photoPdfStatus"></div>
+  </div>
+
+  <!-- 5. Manuel Tekil Ekleme -->
+  <details style="margin-bottom:10px;">
+    <summary style="font-size:13px; font-weight:700; color:#555; cursor:pointer; padding:4px 0;">+ Tekil / Manuel Öğrenci Ekle (İsteğe Bağlı)</summary>
+    <div class="section-box" style="margin-top:8px;">
+      <div class="grid-form">
+        <div>
+          <label>Adı</label>
+          <input type="text" id="inName" placeholder="Örn: SAVAŞ">
+        </div>
+        <div>
+          <label>Soyadı</label>
+          <input type="text" id="inSurname" placeholder="Örn: KURT">
+        </div>
+        <div>
+          <label>Numara</label>
+          <input type="text" id="inNumber" placeholder="Örn: 1416">
+        </div>
+        <div>
+          <label>Sınıfı</label>
+          <input type="text" id="inClass" placeholder="Örn: 9 / A">
+        </div>
+        <div class="full">
+          <label>Öğrenci Fotoğrafı</label>
+          <input type="file" id="filePhoto" accept="image/*" onchange="loadImg(event, 'photo')">
+        </div>
+      </div>
+      <button class="action-btn btn-add" style="width:100%; margin-top:10px;" onclick="addManualToList()">+ Manuel Kartı Listeye Ekle</button>
+    </div>
+  </details>
+
+  <div class="btn-group">
+    <button class="action-btn btn-print" style="grid-column: span 2;" onclick="printCards()">Yazdır / PDF Olarak Kaydet (A4)</button>
+    <button class="action-btn btn-clear" onclick="clearList()">Tüm Listeyi Temizle</button>
+  </div>
+</div>
+
+<!-- Baskı Listesi -->
+<div class="sheet-section" id="sheetSection" style="display:none;">
+  <div class="preview-label no-print" id="previewLabel">Baskı Önizlemesi (A4 Sayfasına 10 Kart Dizilir)</div>
+  <div class="print-grid" id="printGrid"></div>
+</div>
+
+<script>
+if (typeof pdfjsLib !== 'undefined') {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+const MEB_LOGO_DATA = "data:image/jpeg;base64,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";
+
+let imgData = { photo: '', logo2: '' };
+let photoMap = {};
+let cards = [];
+let activeTemplate = 'classic';
+
+function selectTemplate(tpl) {
+  activeTemplate = tpl;
+  document.querySelectorAll('.tpl-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-tpl-' + tpl).classList.add('active');
+  renderGrid();
+}
+
+function applyThemeColor(hex) {
+  document.getElementById('customColorInput').value = hex;
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+
+  document.documentElement.style.setProperty('--theme-color', hex);
+  document.documentElement.style.setProperty('--theme-light', `rgba(${r}, ${g}, ${b}, 0.12)`);
+  document.documentElement.style.setProperty('--theme-bg', `rgba(${r}, ${g}, ${b}, 0.04)`);
+  document.documentElement.style.setProperty('--theme-border', `rgba(${r}, ${g}, ${b}, 0.45)`);
+}
+
+function loadImg(e, type) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    imgData[type] = ev.target.result;
+    if (type === 'logo2') {
+      refreshAllCards();
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function refreshAllCards() {
+  const school = document.getElementById('inSchool').value.replace('/', '<br>');
+  const banner = document.getElementById('inBanner').value;
+  cards.forEach(c => {
+    c.school = school;
+    c.banner = banner;
+    if (imgData.logo2) c.logo2 = imgData.logo2;
+  });
+  renderGrid();
+}
+
+function upsertStudent(stuNo, firstName, lastName, clsName, customPhoto) {
+  const school = document.getElementById('inSchool').value.replace('/', '<br>');
+  const banner = document.getElementById('inBanner').value;
+  const cleanNo = stuNo.trim();
+  if (customPhoto) {
+    photoMap[cleanNo] = customPhoto;
+  }
+  const existingIdx = cards.findIndex(c => c.number === cleanNo);
+  const cardObj = {
+    school,
+    banner,
+    name: firstName.trim(),
+    surname: lastName.trim(),
+    number: cleanNo,
+    cls: clsName.trim(),
+    photo: customPhoto || photoMap[cleanNo] || (existingIdx > -1 ? cards[existingIdx].photo : ''),
+    logo2: imgData.logo2
+  };
+  if (existingIdx > -1) {
+    cards[existingIdx] = cardObj;
+    return false;
+  } else {
+    cards.push(cardObj);
+    return true;
+  }
+}
+
+// =========================================================================
+// FOTOĞRAFLI SINIF LİSTESİ PDF OKUYUCU
+// =========================================================================
+async function handlePhotoPdfUpload(e) {
+  const files = Array.from(e.target.files);
+  if (!files.length) return;
+
+  const statusEl = document.getElementById('photoPdfStatus');
+  statusEl.classList.remove('error-msg');
+
+  if (typeof pdfjsLib === 'undefined') {
+    statusEl.classList.add('error-msg');
+    statusEl.textContent = 'Hata: PDF kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.';
+    return;
+  }
+
+  statusEl.textContent = 'Fotoğraflı PDF okunuyor ve resimler ayrıştırılıyor, lütfen bekleyin...';
+  let addedTotal = 0;
+
+  try {
+    for (const file of files) {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+      let detectedClass = '';
+      const fnMatch = file.name.match(/(\d+)\s*([a-zA-ZçğıöşüÇĞİÖŞÜ])/);
+      if (fnMatch) detectedClass = `${fnMatch[1]} / ${fnMatch[2].toUpperCase()}`;
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const viewport = page.getViewport({ scale: 1.0 });
+        const textContent = await page.getTextContent();
+
+        const allStr = textContent.items.map(i => i.str).join('');
+        const classMatch = allStr.match(/(\d+)\.\s*Sınıf\s*\/\s*([A-ZÇĞİÖŞÜ0-9]+)\s*Şubesi/i);
+        if (classMatch) {
+          detectedClass = `${classMatch[1]} / ${classMatch[2].toUpperCase()}`;
+        }
+
+        const opList = await page.getOperatorList();
+        const OPS = pdfjsLib.OPS;
+        let currentTransform = [1, 0, 0, 1, 0, 0];
+        const transformStack = [];
+        const extractedImages = [];
+
+        const multiplyMatrix = (m1, m2) => [
+          m1[0] * m2[0] + m1[2] * m2[1],
+          m1[1] * m2[0] + m1[3] * m2[1],
+          m1[0] * m2[2] + m1[2] * m2[3],
+          m1[1] * m2[2] + m1[3] * m2[3],
+          m1[0] * m2[4] + m1[2] * m2[5] + m1[4],
+          m1[1] * m2[4] + m1[3] * m2[5] + m1[5]
+        ];
+
+        for (let i = 0; i < opList.fnArray.length; i++) {
+          const fn = opList.fnArray[i];
+          const args = opList.argsArray[i];
+
+          if (fn === OPS.save) {
+            transformStack.push([...currentTransform]);
+          } else if (fn === OPS.restore) {
+            if (transformStack.length) currentTransform = transformStack.pop();
+          } else if (fn === OPS.transform) {
+            currentTransform = multiplyMatrix(currentTransform, args);
+          } else if (fn === OPS.paintImageXObject || fn === OPS.paintInlineImageXObject) {
+            const w = Math.abs(currentTransform[0]);
+            const h = Math.abs(currentTransform[3]);
+            const x = currentTransform[4];
+            const yBottom = currentTransform[5];
+            const top = viewport.height - (yBottom + h);
+
+            if (w > 35 && w < 120 && h > 40 && h < 130) {
+              let dataUrl = '';
+              try {
+                const imgObj = fn === OPS.paintImageXObject
+                  ? await new Promise((res, rej) => {
+                      page.objs.get(args[0], (obj) => obj ? res(obj) : rej('no img'));
+                    })
+                  : args[0];
+
+                if (imgObj && imgObj.width && imgObj.height) {
+                  const canvas = document.createElement('canvas');
+                  canvas.width = imgObj.width;
+                  canvas.height = imgObj.height;
+                  const ctx = canvas.getContext('2d');
+
+                  if (imgObj.bitmap) {
+                    ctx.drawImage(imgObj.bitmap, 0, 0);
+                  } else if (imgObj.data) {
+                    const imgDataCanvas = ctx.createImageData(imgObj.width, imgObj.height);
+                    const src = imgObj.data;
+                    const dst = imgDataCanvas.data;
+                    if (src.length === imgObj.width * imgObj.height * 4) {
+                      dst.set(src);
+                    } else if (src.length === imgObj.width * imgObj.height * 3) {
+                      for (let s = 0, d = 0; s < src.length; s += 3, d += 4) {
+                        dst[d] = src[s];
+                        dst[d + 1] = src[s + 1];
+                        dst[d + 2] = src[s + 2];
+                        dst[d + 3] = 255;
+                      }
+                    }
+                    ctx.putImageData(imgDataCanvas, 0, 0);
+                  }
+                  dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+                }
+              } catch (imgErr) {
+                console.warn('Görsel okuma atlandı:', imgErr);
+              }
+
+              extractedImages.push({
+                x0: x,
+                x1: x + w,
+                top: top,
+                bottom: top + h,
+                w: w,
+                h: h,
+                dataUrl: dataUrl
+              });
+            }
+          }
+        }
+
+        const textItems = textContent.items.map(item => ({
+          x: item.transform[4],
+          w: item.width,
+          top: viewport.height - item.transform[5],
+          str: item.str
+        }));
+
+        extractedImages.sort((a, b) => {
+          if (Math.abs(a.top - b.top) > 15) return a.top - b.top;
+          return a.x0 - b.x0;
+        });
+
+        extractedImages.forEach(img => {
+          const boxLeft = img.x0 - 8;
+          const boxRight = img.x1 + 8;
+          const boxTop = img.bottom - 2;
+          const boxBottom = img.bottom + 34;
+
+          const cellTexts = textItems.filter(t =>
+            t.x >= boxLeft &&
+            t.x <= boxRight &&
+            t.top >= boxTop &&
+            t.top <= boxBottom &&
+            t.str.trim() !== ''
+          );
+
+          if (!cellTexts.length) return;
+
+          const rowMap = {};
+          cellTexts.forEach(t => {
+            const ry = Math.round(t.top / 3.5) * 3.5;
+            if (!rowMap[ry]) rowMap[ry] = [];
+            rowMap[ry].push(t);
+          });
+
+          const sortedRows = Object.keys(rowMap).map(Number).sort((a, b) => a - b);
+          const cellLines = sortedRows.map(ry => {
+            const arr = rowMap[ry].sort((a, b) => a.x - b.x);
+            let res = '';
+            for (let k = 0; k < arr.length; k++) {
+              const cur = arr[k];
+              if (k > 0) {
+                const prev = arr[k - 1];
+                const gap = cur.x - (prev.x + prev.w);
+                if (gap > 2.2) res += ' ';
+              }
+              res += cur.str;
+            }
+            return res.replace(/\s+/g, ' ').trim();
+          }).filter(Boolean);
+
+          if (cellLines.length >= 2) {
+            const lastLine = cellLines[cellLines.length - 1];
+            if (/^\d+$/.test(lastLine)) {
+              const stuNo = lastLine;
+              const nameLines = cellLines.slice(0, -1);
+              let firstName = '';
+              let lastName = '';
+
+              if (nameLines.length >= 2) {
+                lastName = nameLines[nameLines.length - 1];
+                firstName = nameLines.slice(0, -1).join(' ');
+              } else {
+                const words = nameLines[0].split(' ').filter(Boolean);
+                if (words.length >= 2) {
+                  lastName = words[words.length - 1];
+                  firstName = words.slice(0, -1).join(' ');
+                } else {
+                  firstName = nameLines[0];
+                }
+              }
+
+              if (upsertStudent(stuNo, firstName, lastName, detectedClass, img.dataUrl)) {
+                addedTotal++;
+              }
+            }
+          }
+        });
+      }
+    }
+
+    renderGrid();
+    const matchedPhotos = cards.filter(c => c.photo).length;
+    statusEl.textContent = `✓ Tamamlandı! ${addedTotal} öğrenci kartı oluşturuldu (Toplam: ${cards.length} kart, Fotoğraflı: ${matchedPhotos}).`;
+  } catch (err) {
+    console.error(err);
+    statusEl.classList.add('error-msg');
+    statusEl.textContent = 'PDF okuma hatası: ' + err.message;
+  }
+  e.target.value = '';
+}
+
+function addManualToList() {
+  const name = document.getElementById('inName').value.trim();
+  const surname = document.getElementById('inSurname').value.trim();
+  const number = document.getElementById('inNumber').value.trim();
+  if (!name && !surname) {
+    alert('Lütfen en azından öğrenci adını veya soyadını girin.');
+    return;
+  }
+
+  cards.push({
+    school: document.getElementById('inSchool').value.replace('/', '<br>'),
+    banner: document.getElementById('inBanner').value,
+    name: name,
+    surname: surname,
+    number: number,
+    cls: document.getElementById('inClass').value.trim(),
+    photo: imgData.photo || photoMap[number] || '',
+    logo2: imgData.logo2
+  });
+
+  renderGrid();
+  document.getElementById('inName').value = '';
+  document.getElementById('inSurname').value = '';
+  document.getElementById('inNumber').value = '';
+  document.getElementById('filePhoto').value = '';
+  imgData.photo = '';
+}
+
+function removeCard(index) {
+  cards.splice(index, 1);
+  renderGrid();
+}
+
+function clearList() {
+  if (cards.length === 0) return;
+  if (confirm('Listedeki tüm kartlar silinecek, emin misiniz?')) {
+    cards = [];
+    document.getElementById('photoPdfStatus').textContent = '';
+    renderGrid();
+  }
+}
+
+function renderGrid() {
+  const grid = document.getElementById('printGrid');
+  const section = document.getElementById('sheetSection');
+  const perPage = activeTemplate === 'vertical' ? 9 : 10;
+  const pageCount = Math.ceil(cards.length / perPage);
+
+  document.getElementById('cardCount').textContent = `Toplam Kart: ${cards.length} (${pageCount} Sayfa)`;
+  document.getElementById('previewLabel').textContent = `Baskı Önizlemesi (A4 Sayfasına ${perPage} Kart Dizilir)`;
+
+  if (activeTemplate === 'vertical') {
+    grid.classList.add('grid-vertical');
+  } else {
+    grid.classList.remove('grid-vertical');
+  }
+
+  if (cards.length === 0) {
+    section.style.display = 'none';
+    grid.innerHTML = '';
+    return;
+  }
+
+  section.style.display = 'flex';
+
+  grid.innerHTML = cards.map((c, idx) => {
+    const tplClass = activeTemplate === 'vertical' ? 'tpl-vertical' : '';
+    return `
+      <div class="card-wrapper">
+        <button class="remove-btn" title="Kartı Sil" onclick="removeCard(${idx})">×</button>
+        <div class="id-card ${tplClass}">
+          <div class="card-header">
+            <div class="logo-box has-img"><img src="${MEB_LOGO_DATA}" alt="MEB"></div>
+            <div class="school-title">${c.school}</div>
+            <div class="logo-box ${c.logo2 ? 'has-img' : ''}">${c.logo2 ? '<img src="' + c.logo2 + '" alt="Okul Logo">' : 'OKUL<br>LOGO'}</div>
+          </div>
+          <div class="card-banner">${c.banner}</div>
+          <div class="card-body">
+            <div class="photo-box">${c.photo ? '<img src="' + c.photo + '">' : 'FOTOĞRAF'}</div>
+            <table class="info-table">
+              <tr><td class="lbl">Adı</td><td class="val">${c.name}</td></tr>
+              <tr><td class="lbl">Soyadı</td><td class="val">${c.surname}</td></tr>
+              <tr><td class="lbl">Numara</td><td class="val">${c.number}</td></tr>
+              <tr><td class="lbl">Sınıfı</td><td class="val">${c.cls}</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function printCards() {
+  if (cards.length === 0) {
+    alert('Yazdırmak için önce e-Okul listesi yükleyin veya manuel öğrenci ekleyin.');
+    return;
+  }
+  window.print();
+}
+</script>
+</body>
+</html>

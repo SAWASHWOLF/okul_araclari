@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Derse Kabul Kağıdı</title>
+  <style>
+    :root {
+      --primary: #1e293b;
+      --brand: #1a237e;
+      --accent: #b91c1c;
+      --border: #94a3b8;
+      --cell-border: #64748b;
+      --bg: #f1f5f9;
+      --text: #0f172a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sol Kontrol Paneli */
+    .sidebar {
+      width: 340px;
+      background: #ffffff;
+      border-right: 1px solid #cbd5e1;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      overflow-y: auto;
+      max-height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+
+    .sidebar h1 {
+      font-size: 1.15rem;
+      color: var(--brand);
+      border-bottom: 2px solid var(--brand);
+      padding-bottom: 0.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.5rem 0.6rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-family: inherit;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 75px;
+    }
+
+    .logo-controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.6rem 0.9rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      text-align: center;
+    }
+
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-print { background: #0f766e; color: #fff; font-size: 0.95rem; padding: 0.75rem; margin-top: 0.5rem; }
+
+    .hint {
+      font-size: 0.75rem;
+      color: #64748b;
+      line-height: 1.4;
+    }
+
+    /* Sağ Önizleme Alanı */
+    .preview-area {
+      flex: 1;
+      padding: 1.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow: auto;
+    }
+
+    /* A4 Kağıt (210mm x 297mm) - Grid yerine kesin mm tablo düzeni */
+    .a4-sheet {
+      width: 210mm;
+      height: 288mm;
+      background: #ffffff;
+      padding: 4mm;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+    }
+
+    .layout-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 3mm 3mm;
+      table-layout: fixed;
+    }
+
+    .layout-table td {
+      width: 50%;
+      height: 66mm;
+      vertical-align: top;
+      padding: 0;
+    }
+
+    /* Tekil Kart Tasarımı - 4 Kenarda Modern Çizgi */
+    .card {
+      width: 100%;
+      height: 66mm;
+      border: 1.5px solid var(--brand);
+      border-radius: 6px;
+      padding: 2.5mm 3.4mm 2.2mm 3.4mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      background: #fff;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 2.2mm;
+      border-bottom: 1.2px solid #cbd5e1;
+      padding-bottom: 1.2mm;
+      margin-bottom: 1.2mm;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .card-header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -1.2px;
+      width: 34%;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    .card-logo {
+      width: 10.5mm;
+      height: 10.5mm;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .header-text {
+      flex: 1;
+      text-align: center;
+    }
+
+    .school-name {
+      font-size: 7.7pt;
+      font-weight: 800;
+      color: var(--brand);
+      letter-spacing: 0.3px;
+      line-height: 1.15;
+    }
+
+    .doc-title {
+      font-size: 8.6pt;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.35px;
+      margin-top: 0.5px;
+    }
+
+    /* Her Hücreye 4 Kenar Modern Border */
+    .info-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0.8mm 0.7mm;
+      margin-bottom: 1mm;
+      flex-shrink: 0;
+    }
+
+    .info-table td {
+      height: 4.5mm !important;
+      width: auto !important;
+      border: 1px solid #94a3b8;
+      border-radius: 3px;
+      padding: 0.5mm 1.5mm !important;
+      font-size: 7.2pt;
+      line-height: 1.15;
+      vertical-align: middle !important;
+    }
+
+    .info-table td.label {
+      width: 34% !important;
+      font-weight: 700;
+      background: #f8fafc;
+      color: #1e293b;
+      border: 1px solid #94a3b8;
+    }
+
+    .info-table td.value {
+      width: 66% !important;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #94a3b8;
+    }
+
+    .note-text {
+      font-size: 6.6pt;
+      line-height: 1.22;
+      color: #1e293b;
+      text-align: justify;
+      padding: 0.8mm 1.5mm;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      margin-bottom: 1mm;
+      flex-shrink: 0;
+    }
+
+    .signature-box {
+      text-align: right;
+      margin-top: auto;
+      padding-top: 0.8mm;
+      border-top: 1px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .sig-name {
+      font-size: 7.4pt;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.15;
+    }
+
+    .sig-title {
+      font-size: 6.5pt;
+      color: #475569;
+      line-height: 1.15;
+    }
+
+    /* Yazdırma (PDF) Ayarları - Kesin Tek Sayfa */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 210mm !important;
+        height: 290mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        overflow: hidden !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .sidebar { display: none !important; }
+      .preview-area {
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+      }
+      .a4-sheet {
+        box-shadow: none !important;
+        width: 210mm !important;
+        height: 288mm !important;
+        padding: 3mm 4mm !important;
+        margin: 0 auto !important;
+      }
+      .layout-table {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .layout-table tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .card {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <h1>Derse Kabul Kağıdı</h1>
+
+    <div class="form-group">
+      <label>Okul Logosu</label>
+      <div class="logo-controls">
+        <input type="file" id="logoInput" accept="image/*" style="display:none;">
+        <button class="btn btn-secondary" onclick="document.getElementById('logoInput').click()">Logo Yükle</button>
+        <button class="btn btn-secondary" onclick="resetLogo()">Varsayılana Dön</button>
+      </div>
+      <span class="hint">Standart okul logosu olarak klasördeki <code>logo.png</code> kullanılır.</span>
+    </div>
+
+    <div class="form-group">
+      <label>Okul Adı</label>
+      <input type="text" id="schoolName" value="ÇAĞDAŞKENT ANADOLU LİSESİ">
+    </div>
+
+    <div class="form-group">
+      <label>Belge Başlığı</label>
+      <input type="text" id="docTitle" value="DERSE KABUL KAĞIDI">
+    </div>
+
+    <div class="form-group">
+      <label>Tarih (Tüm kartlara yansır)</label>
+      <input type="text" id="dateVal" value="">
+    </div>
+
+    <div class="form-group">
+      <label>Açıklama Metni</label>
+      <textarea id="noteText">Yukarıda adı geçen öğrenci BT Sınıfında olduğundan dolayı gecikmiştir. Derse kabulünü ve bu kağıdın yoklama defteri arasına konulmasını rica ederim.</textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Öğretmen Adı Soyadı</label>
+      <input type="text" id="sigName" value="Savaş KURT">
+    </div>
+
+    <div class="form-group">
+      <label>Branş / Ünvan</label>
+      <input type="text" id="sigTitle" value="Bilişim Teknolojileri Öğrt.">
+    </div>
+
+    <button class="btn btn-print" onclick="window.print()">Yazdır / PDF Kaydet (2x4)</button>
+    <span class="hint">Yazdırma penceresinde <strong>Hedef: PDF Olarak Kaydet</strong> ve <strong>Kenar Boşlukları: Yok</strong> seçerek tek sayfada 8 kart alabilirsiniz.</span>
+  </aside>
+
+  <main class="preview-area">
+    <div class="a4-sheet" id="sheet"></div>
+  </main>
+
+  <script>
+    const DEFAULT_LOGO = 'logo.png';
+    let currentLogo = localStorage.getItem('dkk_logo') || DEFAULT_LOGO;
+
+    const fields = ['schoolName', 'docTitle', 'dateVal', 'noteText', 'sigName', 'sigTitle'];
+
+    function buildCard(schoolName, docTitle, dateVal, noteText, sigName, sigTitle) {
+      return `
+        <div class="card">
+          <div class="card-header">
+            <img class="card-logo" src="${currentLogo}" alt="Logo" onerror="this.style.visibility='hidden'">
+            <div class="header-text">
+              <div class="school-name">${escapeHtml(schoolName)}</div>
+              <div class="doc-title">${escapeHtml(docTitle)}</div>
+            </div>
+          </div>
+
+          <table class="info-table">
+            <tr><td class="label">Adı Soyadı</td><td class="value"></td></tr>
+            <tr><td class="label">Sınıf / Şube</td><td class="value"></td></tr>
+            <tr><td class="label">Okul No</td><td class="value"></td></tr>
+            <tr><td class="label">Geciktiği Saat</td><td class="value"></td></tr>
+            <tr><td class="label">Tarih</td><td class="value">${escapeHtml(dateVal)}</td></tr>
+          </table>
+
+          <div class="note-text">${escapeHtml(noteText)}</div>
+
+          <div class="signature-box">
+            <div class="sig-name">${escapeHtml(sigName)}</div>
+            <div class="sig-title">${escapeHtml(sigTitle)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCards() {
+      const sheet = document.getElementById('sheet');
+      const schoolName = document.getElementById('schoolName').value;
+      const docTitle = document.getElementById('docTitle').value;
+      const dateVal = document.getElementById('dateVal').value;
+      const noteText = document.getElementById('noteText').value;
+      const sigName = document.getElementById('sigName').value;
+      const sigTitle = document.getElementById('sigTitle').value;
+
+      let rows = '';
+      for (let r = 0; r < 4; r++) {
+        rows += `<tr>
+          <td>${buildCard(schoolName, docTitle, dateVal, noteText, sigName, sigTitle)}</td>
+          <td>${buildCard(schoolName, docTitle, dateVal, noteText, sigName, sigTitle)}</td>
+        </tr>`;
+      }
+      sheet.innerHTML = `<table class="layout-table">${rows}</table>`;
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/&/g, "&amp;")
+                 .replace(/</g, "&lt;")
+                 .replace(/>/g, "&gt;");
+    }
+
+    fields.forEach(id => {
+      document.getElementById(id).addEventListener('input', renderCards);
+    });
+
+    document.getElementById('logoInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        currentLogo = evt.target.result;
+        localStorage.setItem('dkk_logo', currentLogo);
+        renderCards();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function resetLogo() {
+      localStorage.removeItem('dkk_logo');
+      currentLogo = DEFAULT_LOGO;
+      renderCards();
+    }
+
+    renderCards();
+  </script>
+</body>
+</html>
